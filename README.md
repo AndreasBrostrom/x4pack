@@ -6,14 +6,14 @@ Egosoft did not make this program.
 
 ## Speed
 
-In a test, x4pack was more than 10 times faster than the X Catalog Tool of Egosoft. These are the times to unpack the full game with all DLCs (515,111 files, 27.7 GB):
+In our tests, x4pack was approximately 8 times faster than the X Catalog Tool of Egosoft. These are the times to unpack the full game with all DLCs (515,111 files, 27.7 GB):
 
-| Program | Time |
-|---|---|
-| x4pack | 42 seconds |
-| X Catalog Tool 1.11 (`XRCatTool.exe`) | 9 minutes 11 seconds |
+| Program | Test 1 | Test 2 | Test 3 | Average |
+|---|---|---|---|---|
+| x4pack | 51 seconds | 1 minute 26 seconds | 54 seconds | 1 minute 4 seconds |
+| X Catalog Tool 1.11 (`XRCatTool.exe`) | 9 minutes 11 seconds | - | - | - |
 
-The files from the two programs were the same. The computer had an AMD Ryzen 7 9700X CPU, an NVMe SSD and Linux. X Catalog Tool is a Windows program, thus it ran with Wine. On a different computer or on Windows, the times can be different.
+The files from the two programs were the same. The computer had an AMD Ryzen 7 9700X CPU, an NVMe SSD and Linux. The speed of the SSD is the limit for x4pack, thus its times can be different in each test. X Catalog Tool is a Windows program, thus it ran with Wine. On a different computer or on Windows, the times can be different.
 
 ## Installation
 
