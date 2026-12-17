@@ -1,0 +1,60 @@
+# Tests and builds x4pack on Linux and Windows. A tag like v0.1.0 also makes a release with both programs and their checksums.
+# The tag must agree with the version in Cargo.toml, because x4pack --version shows that version.
+name: Build
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-musl # works on all distributions
+            file: x4pack
+            name: x4pack-linux-x86_64
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            file: x4pack.exe
+            name: x4pack-windows-x86_64.exe
+    runs-on: ${{ matrix.os }}
+    env:
+      RUSTFLAGS: -C target-feature=+crt-static # no other files are necessary
+    steps:
+      - uses: actions/checkout@v5
+      - if: startsWith(github.ref, 'refs/tags/')
+        shell: bash
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml)
+          if [[ "$GITHUB_REF_NAME" != "v$version" ]]; then
+            echo "The tag $GITHUB_REF_NAME does not agree with the version $version in Cargo.toml"
+            exit 1
+          fi
+      - run: rustup toolchain install stable --profile minimal && rustup default stable && rustup target add ${{ matrix.target }}
+      - run: cargo test --locked --target ${{ matrix.target }}
+      - run: cargo build --locked --release --target ${{ matrix.target }}
+      - shell: bash
+        run: mkdir dist && cp "target/${{ matrix.target }}/release/${{ matrix.file }}" "dist/${{ matrix.name }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: dist
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - run: cd dist && sha256sum x4pack-* > SHA256SUMS && gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --generate-notes x4pack-* SHA256SUMS
+        env:
+          GH_TOKEN: ${{ github.token }}

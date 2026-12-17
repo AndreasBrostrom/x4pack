@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The game uses this file if there is no file for the language of the player, for example 0001-l049.xml for German -->
+<language id="44">
+  <!-- Use a different page id in your mod. Two mods must not use the same page id. -->
+  <page id="77101" title="Example Mod" descr="Texts of the example mod" voice="no">
+    <t id="1">The example mod operates.</t>
+    <t id="2">Example Mod</t>
+  </page>
+</language>
