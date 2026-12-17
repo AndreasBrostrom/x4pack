@@ -1,0 +1,5 @@
+# These files are not in the packed mod
+ignore = ["docs/"]
+
+# These files are in the packed mod, but not in the archive
+loose = ["CHANGELOG.md"]

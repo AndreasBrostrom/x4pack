@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<mdscript name="Example_Mod" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="md.xsd">
+  <cues>
+    <!-- The game sends this signal when a new game starts, and each time a saved game loads -->
+    <cue name="Show_Message" instantiate="true">
+      <conditions>
+        <event_cue_signalled cue="md.Setup.Start" />
+      </conditions>
+      <delay exact="5s" />
+      <actions>
+        <show_notification text="{77101, 1}" />
+        <write_to_logbook category="general" title="{77101, 2}" text="{77101, 1}" />
+      </actions>
+    </cue>
+  </cues>
+</mdscript>

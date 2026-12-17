@@ -1,0 +1,16 @@
+[package]
+name = "x4pack"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+description = "Unpacks and packs the .cat/.dat archives of X4: Foundations"
+license = "MIT"
+
+[dependencies]
+md5 = "0.8"
+serde = { version = "1.0.230", features = ["derive"] }
+toml = { version = "1.2.3", default-features = false, features = ["parse", "serde"] }
+zip = { version = "9.9.0", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+
+[profile.release]
+lto = true

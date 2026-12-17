@@ -1,0 +1,52 @@
+# Packs the mod on each push. A tag like v1.00 also makes a release with the .zip file.
+name: Pack
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  X4PACK_REPO: AndreasBrostrom/x4pack
+  X4PACK_VERSION: v0.1.0
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Download x4pack
+        run: |
+          mkdir "$RUNNER_TEMP/x4pack" && cd "$RUNNER_TEMP/x4pack"
+          gh release download "$X4PACK_VERSION" --repo "$X4PACK_REPO" --pattern x4pack-linux-x86_64 --pattern SHA256SUMS
+          sha256sum --check --ignore-missing SHA256SUMS
+          install -D -m 755 x4pack-linux-x86_64 bin/x4pack
+          echo "$PWD/bin" >> "$GITHUB_PATH"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Pack the mod
+        run: x4pack release . dist --zip
+      - name: Examine the archive
+        run: |
+          x4pack verify dist/*/
+          x4pack list dist/*/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mod
+          path: dist/*.zip
+          if-no-files-found: error
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: pack
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: mod
+          path: dist
+      - run: gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --generate-notes dist/*.zip
+        env:
+          GH_TOKEN: ${{ github.token }}
