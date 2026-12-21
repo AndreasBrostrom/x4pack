@@ -412,10 +412,11 @@ To run the tests, use `cargo test`. The tests do not need the game.
 To make a release:
 
 1. Change `version` in `Cargo.toml`, and run `cargo build` to update `Cargo.lock`.
-2. Commit and push the changes.
-3. Push a tag with the same version, for example `v0.2.0`.
+2. In `CHANGELOG.md`, add a section for the version, for example `## v0.2.0`, with the changes.
+3. Commit and push the changes.
+4. Push a tag with the same version, for example `v0.2.0`.
 
-GitHub then tests the program, builds it for Windows and Linux, and makes the release. If the tag does not agree with the version in `Cargo.toml`, the build stops.
+GitHub then tests the program, builds it for Windows and Linux, and makes the release. The section of `CHANGELOG.md` is the text of the release. If the tag does not agree with the version in `Cargo.toml`, or `CHANGELOG.md` does not have a section for the version, the build stops.
 
 ### Source files
 
@@ -447,9 +448,11 @@ GitHub then tests the program, builds it for Windows and Linux, and makes the re
 | `src/ttf.rs` | Writes the TrueType files |
 | **Other** | |
 | `src/glob.rs` | Compares paths with patterns |
+| `CHANGELOG.md` | The changes in each version, and the text of the releases |
 | `example_mod/` | A small mod with a GitHub workflow, as a template for other repositories |
 | `tests/cli/` | Runs the program and examines the results |
 | `.github/workflows/build.yml` | Tests and builds the program on GitHub |
+| `.github/notes.sh` | Gets the text of a release from `CHANGELOG.md` |
 
 To add an option:
 

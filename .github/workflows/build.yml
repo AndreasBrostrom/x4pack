@@ -1,5 +1,6 @@
 # Tests and builds x4pack on Linux and Windows. A tag like v0.1.0 also makes a release with both programs and their checksums.
 # The tag must agree with the version in Cargo.toml, because x4pack --version shows that version.
+# The section of CHANGELOG.md for the version, for example "## v0.2.0", is the text of the release.
 name: Build
 on:
   push:
@@ -35,6 +36,7 @@ jobs:
             echo "The tag $GITHUB_REF_NAME does not agree with the version $version in Cargo.toml"
             exit 1
           fi
+          bash .github/notes.sh "$GITHUB_REF_NAME" > /dev/null
       - run: rustup toolchain install stable --profile minimal && rustup default stable && rustup target add ${{ matrix.target }}
       - run: cargo test --locked --target ${{ matrix.target }}
       - run: cargo build --locked --release --target ${{ matrix.target }}
@@ -51,10 +53,11 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v5
       - uses: actions/download-artifact@v4
         with:
           path: dist
           merge-multiple: true
-      - run: cd dist && sha256sum x4pack-* > SHA256SUMS && gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --generate-notes x4pack-* SHA256SUMS
+      - run: bash .github/notes.sh "$GITHUB_REF_NAME" > notes.md && cd dist && sha256sum x4pack-* > SHA256SUMS && gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --notes-file ../notes.md --generate-notes x4pack-* SHA256SUMS
         env:
           GH_TOKEN: ${{ github.token }}
