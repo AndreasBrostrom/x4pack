@@ -13,6 +13,7 @@ pub enum Command {
     Verify,
     Pack,
     Release,
+    Font,
 }
 
 impl Command {
@@ -24,6 +25,7 @@ impl Command {
             "verify" => Command::Verify,
             "pack" => Command::Pack,
             "release" => Command::Release,
+            "font" => Command::Font,
             _ => return None,
         })
     }
@@ -37,6 +39,7 @@ impl Command {
             Command::Verify => (1, &["--from", "--file", "--threads", "--all-extensions"]),
             Command::Pack => (2, &["--config", "--force"]),
             Command::Release => (2, &["--config", "--zip", "--force"]),
+            Command::Font => (2, &["--from", "--file", "--all-extensions", "--force"]),
         }
     }
 }
@@ -139,7 +142,7 @@ mod tests {
     /// Each option in `rules` must also be in `parse` and in the help
     #[test]
     fn all_options() {
-        for name in ["unpack", "list", "archives", "verify", "pack", "release"] {
+        for name in ["unpack", "list", "archives", "verify", "pack", "release", "font"] {
             let (count, options) = Command::from_name(name).unwrap().rules();
             assert!(HELP.contains(&format!("  x4pack {name} ")), "{name}");
             for option in options.iter().chain(&["--only", "--skip"]) {

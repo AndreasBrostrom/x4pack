@@ -1,14 +1,18 @@
+mod atlas;
 mod catalog;
 mod cli;
 mod commands;
 mod config;
 mod find;
+mod font;
 mod glob;
 mod manifest;
+mod outline;
 mod pack;
 mod plan;
 mod prune;
 mod release;
+mod ttf;
 mod unpack;
 mod zip;
 

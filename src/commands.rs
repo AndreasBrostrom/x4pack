@@ -3,8 +3,9 @@
 use crate::catalog::Catalog;
 use crate::cli::{Command, Options};
 use crate::config::Config;
+use crate::glob::Filter;
 use crate::plan::{self, Job};
-use crate::{find, pack, prune, release, unpack};
+use crate::{find, font, pack, prune, release, unpack};
 use std::io::Write;
 use std::path::Path;
 
@@ -16,6 +17,7 @@ pub fn run(options: &Options) -> Result<(), String> {
         Command::Verify => verify(options),
         Command::Pack => pack(options),
         Command::Release => release(options),
+        Command::Font => font(options),
     }
 }
 
@@ -62,6 +64,19 @@ fn release(options: &Options) -> Result<(), String> {
     let config = Config::load(options.input(), options.config.as_deref())?;
     let summary = release::release(options.input(), options.output(), options.filter.clone(), &config, options.zip, options.force)?;
     println!("{summary}");
+    Ok(())
+}
+
+fn font(options: &Options) -> Result<(), String> {
+    let catalogs = catalogs(options)?;
+    let all = plan::plan(&catalogs, &Filter::default(), true);
+    let mut fonts = plan::plan(&catalogs, &options.filter, true);
+    if !options.files.is_empty() {
+        fonts = plan::select(fonts, &options.files)?;
+    }
+    for line in font::run(&fonts, &all, options.output(), options.force)? {
+        println!("{line}");
+    }
     Ok(())
 }
 

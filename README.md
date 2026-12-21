@@ -1,6 +1,6 @@
 # x4pack
 
-x4pack unpacks and packs the `.cat` and `.dat` archives of X4: Foundations. It operates on Windows and Linux. It is one file. It does not need other programs.
+x4pack unpacks and packs the `.cat` and `.dat` archives of X4: Foundations. It can also make font files from the letters of the game. It operates on Windows and Linux. It is one file. It does not need other programs.
 
 Egosoft did not make this program.
 
@@ -150,6 +150,14 @@ release/
 
 To install the mod, copy the folder `release/my_mod` into the folder `extensions` of the game.
 
+**Make font files from the letters of the game:**
+
+```
+x4pack font "<game folder>" x4_fonts
+```
+
+The folder `x4_fonts` then contains a `.ttf` file for each font, for example `X4 Zekton.ttf`. For more information, refer to [Make fonts](#make-fonts).
+
 ### Commands
 
 ```
@@ -159,6 +167,7 @@ x4pack archives <input>                          Shows the names of all archives
 x4pack verify   <input>                          Compares each file with its hash. It does not write files.
 x4pack pack     <folder> <name.cat>              Makes an archive of a folder
 x4pack release  <mod folder> <output folder>     Makes a packed mod
+x4pack font     <input> <output folder>          Makes TrueType fonts from the fonts of the game
 x4pack --help                                    Shows all commands and options
 x4pack --version                                 Shows the version of the program
 ```
@@ -169,11 +178,11 @@ x4pack --version                                 Shows the version of the progra
 
 | Option | Commands | Function |
 |---|---|---|
-| `--from <names>` | `unpack`, `list`, `archives`, `verify` | Uses only these parts of the game |
-| `--file <path>` | `unpack`, `list`, `verify` | Uses only this file. You can use this option more than once. |
-| `--only <patterns>` | `unpack`, `list`, `verify`, `pack`, `release` | Uses only these files |
-| `--skip <patterns>` | `unpack`, `list`, `verify`, `pack`, `release` | Does not use these files |
-| `--all-extensions` | `unpack`, `list`, `archives`, `verify` | Also uses the archives of mods |
+| `--from <names>` | `unpack`, `list`, `archives`, `verify`, `font` | Uses only these parts of the game |
+| `--file <path>` | `unpack`, `list`, `verify`, `font` | Uses only this file. You can use this option more than once. |
+| `--only <patterns>` | `unpack`, `list`, `verify`, `pack`, `release`, `font` | Uses only these files |
+| `--skip <patterns>` | `unpack`, `list`, `verify`, `pack`, `release`, `font` | Does not use these files |
+| `--all-extensions` | `unpack`, `list`, `archives`, `verify`, `font` | Also uses the archives of mods |
 | `--merged` | `unpack`, `list` | Makes one folder tree with the newest version of each file |
 | `--prune` | `unpack` | Deletes the files that are not in the archives anymore |
 | `--threads <number>` | `unpack`, `verify` | Sets the number of files that the program reads at the same time |
@@ -181,6 +190,7 @@ x4pack --version                                 Shows the version of the progra
 | `--zip` | `release` | Also makes a `.zip` file of the packed mod |
 | `--force` | `unpack` | Also writes the files that did not change |
 | `--force` | `pack`, `release` | Replaces an archive or a `.zip` file that is already there |
+| `--force` | `font` | Replaces a font that is already there |
 
 ### Unpack the game
 
@@ -258,6 +268,39 @@ You cannot use `--merged` and `--prune` together.
 The program unpacks more than one file at the same time. The default is the number of CPU threads, with a maximum of 8. To change the number, use `--threads <number>`.
 
 In a test with 5 DLCs, this was 2 times faster than one file at a time. More than 4 to 8 threads did not help, because the disk was the limit.
+
+### Make fonts
+
+Run this command:
+
+```
+x4pack font "<game folder>" x4_fonts
+```
+
+The game does not have normal font files. It has a texture with all letters of a font, and an `.abc` file with the position of each letter. The program makes outlines from each texture and writes a TrueType font (`.ttf`). You can install it, or use it in other programs, for example to make images for a mod.
+
+| Fonts | Letters |
+|---|---|
+| `X4 Zekton`, `X4 Zekton Bold` | Latin, Greek and Cyrillic. This is the usual font of the game. |
+| `X4 Boki`, `X4 Boki Bold` | The letters of the Boron, for A to Z and a to z |
+| `X4 Terrakana`, `X4 Terrakana Bold` | The letters of the Terrans, for A to Z and a to z |
+| `X4 Stars` | The symbols ★ and ☆ |
+| `X4 jfont`, `X4 csfont`, `X4 ctfont`, `X4 kofont`, and their `Bold` fonts | Japanese, Chinese (simplified), Chinese (traditional) and Korean |
+
+To make only one font, use `--only` with the name of its `.abc` file:
+
+```
+x4pack font "<game folder>" x4_fonts --only "Zekton_32.abc"
+```
+
+- The names of the fonts start with `X4`, thus they can be installed together with the original fonts.
+- The fonts of a DLC are in `extensions/<DLC>` in the output folder. To also make the fonts of mods, add `--all-extensions`.
+- If a font is already there, the program stops. To replace it, add `--force`.
+- The letters in the textures are only approximately 40 pixels high. Thus small details are not as sharp as in the original fonts.
+- Some accents are not complete in the textures of the game. They are also not complete in the fonts.
+- The program cannot convert `dejavu sans mono outlined`, because its texture has a different format.
+
+**CAUTION:** The fonts belong to Egosoft or to the designers of the fonts. The license of x4pack does not apply to them. Before you give a font to other persons, or put it in a mod, make sure that you have permission.
 
 ### Pack a mod
 
@@ -374,6 +417,11 @@ GitHub then tests the program, builds it for Windows and Linux, and makes the re
 | `src/manifest.rs` | Reads the id of the mod from `content.xml` |
 | `src/config.rs` | Reads the configuration file |
 | `src/zip.rs` | Makes the `.zip` file of a packed mod |
+| **Make fonts** | |
+| `src/font.rs` | Finds the fonts and converts them |
+| `src/atlas.rs` | Reads the `.abc` files and the textures of the fonts |
+| `src/outline.rs` | Makes outlines with lines and curves from a texture |
+| `src/ttf.rs` | Writes the TrueType files |
 | **Other** | |
 | `src/glob.rs` | Compares paths with patterns |
 | `example_mod/` | A small mod with a GitHub workflow, as a template for other repositories |
@@ -399,6 +447,10 @@ A `.cat` file has one line for each file:
 The `.dat` file contains the data of these files, one after the other, in the same sequence.
 
 If the size, the timestamp and the hash are all 0, the line removes a file of an earlier archive.
+
+### Font format
+
+The start of `src/atlas.rs` describes the `.abc` format. The texture does not contain an image of the letters. Each pixel contains the distance to the edge of the letter: 0.5 is the edge, and less is inside. Thus the program can find the edge more accurately than one pixel.
 
 ## License
 

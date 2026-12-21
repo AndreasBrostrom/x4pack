@@ -2,6 +2,7 @@
 
 mod archives;
 mod arguments;
+mod font;
 mod release;
 
 use std::fs;
