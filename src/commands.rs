@@ -98,9 +98,12 @@ fn read_files(options: &Options, catalogs: &[Catalog], out: Option<&Path>) -> Re
     let jobs = jobs(options, catalogs)?;
     // More do not help: with 4 to 8, the disk is the limit
     let threads = options.threads.unwrap_or_else(|| std::thread::available_parallelism().map_or(4, |n| n.get().min(8)));
-    let summary = unpack::run(&jobs, out, options.force, threads)?;
+    let summary = unpack::run(&jobs, out, options.force, options.dds, threads)?;
     let what = if out.is_some() { "written" } else { "correct" };
     println!("{} archives, {} files {what} ({}), {} unchanged", catalogs.len(), summary.written, size(summary.bytes), summary.unchanged);
+    if options.dds {
+        println!("{} textures written as .dds", summary.textures);
+    }
     if summary.errors.is_empty() {
         return Ok(());
     }

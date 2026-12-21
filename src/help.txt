@@ -17,7 +17,8 @@ Options:
   --only <patterns>   only these files, for example --only "*.xml,*.lua" or --only "libraries/**"
   --skip <patterns>   not these files
   --merged            unpack, list: one tree with the newest version of each file, like the game sees it
-  --prune             unpack: removes files that are not in the archives anymore. Files that --only or --skip leaves out stay
+  --prune             unpack: removes files that are not in the archives anymore. Files that --only or --skip leaves out stay, and the .dds files of the textures
+  --dds               unpack: also writes each texture (.gz) as a .dds file next to it, for example assets/textures/a_diff.gz -> a_diff.dds
   --all-extensions    also the archives of mods, not only those of the DLCs
   --threads <number>  unpack, verify: files at the same time, default: the CPU threads, 8 at most
   --config <file>     pack, release: reads this file and not x4pack.toml in the folder of the mod

@@ -7,13 +7,15 @@ use std::collections::HashSet;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-/// Removes files that are not in the catalog anymore, only in the folders of the catalogs. Files that a filter leaves out stay.
+/// Removes files that are not in the catalog anymore (a .dds file of a texture stays while the texture is there), only in the folders of the catalogs. Files that a filter leaves out stay.
 pub fn prune(catalogs: &[Catalog], out: &Path) -> Result<usize, String> {
     let mut removed = 0;
     for catalog in catalogs {
         let folder = out.join(&catalog.name);
         let all = plan(std::slice::from_ref(catalog), &Filter::default(), false);
-        let known: HashSet<PathBuf> = all.iter().map(|j| same_file(&out.join(&j.path))).collect();
+        // and the .dds files of the textures (--dds)
+        let dds = all.iter().filter_map(|j| crate::unpack::dds_path(&j.path));
+        let known: HashSet<PathBuf> = all.iter().map(|j| j.path.clone()).chain(dds).map(|p| same_file(&out.join(p))).collect();
         if folder.is_dir() {
             removed += prune_folder(&folder, &known).map_err(|e| format!("{}: {e}", folder.display()))?;
         }

@@ -135,3 +135,46 @@ fn mod_folder() {
     assert!(merged.join("md/s.xml").exists() && merged.join("md/b.xml").exists());
     assert_eq!(x4pack(&["list", s(&folder), "--from", "ext_02"]).unwrap().lines().count(), 1);
 }
+
+#[test]
+fn textures_as_dds() {
+    use flate2::{Compression, write::GzEncoder};
+    use std::io::Write;
+    let gzip = |data: &[u8]| {
+        let mut encoder = GzEncoder::new(Vec::new(), Compression::default());
+        encoder.write_all(data).unwrap();
+        encoder.finish().unwrap()
+    };
+    let root = folder("dds");
+    let (source, cat, out) = (root.join("in"), root.join("01.cat"), root.join("out"));
+    write(&source, "t/a_diff.gz", "");
+    fs::write(source.join("t/a_diff.gz"), gzip(b"DDS image")).unwrap();
+    fs::write(source.join("t/other.gz"), gzip(b"not a texture")).unwrap();
+    fs::write(source.join("t/broken.gz"), b"not gzip").unwrap();
+    // the archive has its own .dds file: it stays
+    fs::write(source.join("t/own.gz"), gzip(b"DDS from gz")).unwrap();
+    fs::write(source.join("t/own.dds"), b"DDS own").unwrap();
+    x4pack(&["pack", s(&source), s(&cat)]).unwrap();
+
+    let text = x4pack(&["unpack", s(&cat), s(&out), "--dds"]).unwrap();
+    assert!(text.contains("5 files written") && text.contains("1 textures written as .dds"), "{text}");
+    assert_eq!(fs::read(out.join("01/t/a_diff.dds")).unwrap(), b"DDS image");
+    assert_eq!(fs::read(out.join("01/t/own.dds")).unwrap(), b"DDS own");
+    assert!(out.join("01/t/a_diff.gz").exists() && !out.join("01/t/other.dds").exists() && !out.join("01/t/broken.dds").exists());
+    let time = |p: &Path| fs::metadata(p).unwrap().modified().unwrap();
+    assert_eq!(time(&out.join("01/t/a_diff.dds")), time(&out.join("01/t/a_diff.gz")));
+
+    assert!(x4pack(&["unpack", s(&cat), s(&out), "--dds"]).unwrap().contains("0 textures"));
+    // a missing .dds file is written again, the .gz file is unchanged
+    fs::remove_file(out.join("01/t/a_diff.dds")).unwrap();
+    let text = x4pack(&["unpack", s(&cat), s(&out), "--dds"]).unwrap();
+    assert!(text.contains("0 files written") && text.contains("1 textures written"), "{text}");
+    // without --dds, no .dds files
+    assert!(!x4pack(&["unpack", s(&cat), s(&root.join("plain"))]).unwrap().contains("textures"));
+    assert!(!root.join("plain/01/t/a_diff.dds").exists());
+
+    // --prune keeps the .dds file of a texture, but not of one that is gone
+    write(&out, "01/t/gone.dds", "DDS old");
+    assert!(x4pack(&["unpack", s(&cat), s(&out), "--prune"]).unwrap().contains("1 old files removed"));
+    assert!(out.join("01/t/a_diff.dds").exists() && !out.join("01/t/gone.dds").exists());
+}

@@ -1,6 +1,6 @@
 # x4pack
 
-x4pack unpacks and packs the `.cat` and `.dat` archives of X4: Foundations. It can also make font files from the letters of the game. It operates on Windows and Linux. It is one file. It does not need other programs.
+x4pack unpacks and packs the `.cat` and `.dat` archives of X4: Foundations. It can also make font files from the letters of the game, and `.dds` images from its textures. It operates on Windows and Linux. It is one file. It does not need other programs.
 
 Egosoft did not make this program.
 
@@ -75,6 +75,14 @@ x4pack unpack "<game folder>" x4_unpacked --merged --file "libraries/wares.xml"
 ```
 
 The file is then `x4_unpacked/libraries/wares.xml`.
+
+**Unpack the textures as .dds images:**
+
+```
+x4pack unpack "<game folder>" x4_unpacked --merged --only "assets/**" --dds
+```
+
+Each texture `.gz` file then has a `.dds` file next to it. For more information, refer to [Textures as .dds files](#textures-as-dds-files).
 
 **Unpack a mod:**
 
@@ -185,6 +193,7 @@ x4pack --version                                 Shows the version of the progra
 | `--all-extensions` | `unpack`, `list`, `archives`, `verify`, `font` | Also uses the archives of mods |
 | `--merged` | `unpack`, `list` | Makes one folder tree with the newest version of each file |
 | `--prune` | `unpack` | Deletes the files that are not in the archives anymore |
+| `--dds` | `unpack` | Also writes each texture (`.gz`) as a `.dds` file |
 | `--threads <number>` | `unpack`, `verify` | Sets the number of files that the program reads at the same time |
 | `--config <file>` | `pack`, `release` | Reads this [configuration file](#configuration-file) and not `x4pack.toml` in the mod folder |
 | `--zip` | `release` | Also makes a `.zip` file of the packed mod |
@@ -262,6 +271,20 @@ Use `--file` if you know the path of the file. Use `--only` to select a group of
 To get one folder tree, add `--merged`. The tree contains the newest version of each file, as the game sees it. The files of a DLC are in `extensions/<DLC>`. If an update removed a file, the file is not in the tree.
 
 You cannot use `--merged` and `--prune` together.
+
+#### Textures as .dds files
+
+The textures of the game are `.dds` images in gzip, with the extension `.gz`. Image programs cannot open them. To also get each texture as a `.dds` file, add `--dds`:
+
+```
+x4pack unpack "<game folder>" x4_unpacked --merged --only "assets/**" --dds
+```
+
+The program then writes `a_diff.dds` next to `a_diff.gz`, with the same date. The `.gz` files stay. For the full game, the textures are approximately 6.5 GB, and the `.dds` files need approximately 14 GB more.
+
+- If the archive already contains a `.dds` file with the same name, the program does not replace it.
+- If a `.dds` file is already there with the same date, the program does not write it again.
+- `--prune` does not delete the `.dds` file of a texture that is still in the archive.
 
 #### Number of threads
 
@@ -409,7 +432,7 @@ GitHub then tests the program, builds it for Windows and Linux, and makes the re
 | `src/catalog.rs` | Reads the `.cat` and `.dat` files |
 | `src/find.rs` | Finds the archives of the game or of a mod, and selects them for `--from` |
 | `src/plan.rs` | Selects the files and their paths in the output folder, also for `--merged` and `--file` |
-| `src/unpack.rs` | Writes the files, or only compares them with their hashes |
+| `src/unpack.rs` | Writes the files, or only compares them with their hashes. Also writes the textures as `.dds` files for `--dds` |
 | `src/prune.rs` | Removes old files for `--prune` |
 | **Make archives** | |
 | `src/pack.rs` | Makes the `.cat` and `.dat` files |

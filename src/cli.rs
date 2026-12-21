@@ -33,7 +33,7 @@ impl Command {
     /// The number of paths, and the options. All commands also have --only and --skip.
     fn rules(self) -> (usize, &'static [&'static str]) {
         match self {
-            Command::Unpack => (2, &["--from", "--file", "--threads", "--merged", "--prune", "--all-extensions", "--force"]),
+            Command::Unpack => (2, &["--from", "--file", "--threads", "--merged", "--prune", "--dds", "--all-extensions", "--force"]),
             Command::List => (1, &["--from", "--file", "--merged", "--all-extensions"]),
             Command::Archives => (1, &["--from", "--all-extensions"]),
             Command::Verify => (1, &["--from", "--file", "--threads", "--all-extensions"]),
@@ -55,6 +55,7 @@ pub struct Options {
     pub config: Option<PathBuf>,
     pub merged: bool,
     pub prune: bool,
+    pub dds: bool,
     pub all_extensions: bool,
     pub zip: bool,
     pub force: bool,
@@ -72,6 +73,7 @@ impl Options {
             config: None,
             merged: false,
             prune: false,
+            dds: false,
             all_extensions: false,
             zip: false,
             force: false,
@@ -120,6 +122,7 @@ pub fn parse(args: &[String]) -> Result<Options, String> {
             }
             "--merged" => options.merged = true,
             "--prune" => options.prune = true,
+            "--dds" => options.dds = true,
             "--all-extensions" => options.all_extensions = true,
             "--zip" => options.zip = true,
             "--force" => options.force = true,
