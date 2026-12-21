@@ -51,6 +51,24 @@ The files from the two programs were the same. The computer had an AMD Ryzen 7 9
 
 ## Usage
 
+### Quick unpack
+
+To unpack everything, copy and paste one of these commands. They unpack the game, all DLCs and all mods, one folder for each archive, and also write each texture as a `.dds` file. You need approximately 42 GB of disk space.
+
+Linux:
+
+```
+x4pack unpack ~/.steam/steam/steamapps/common/"X4 Foundations" x4_unpacked --all-extensions --dds
+```
+
+Windows (PowerShell):
+
+```
+x4pack unpack "C:\Program Files (x86)\Steam\steamapps\common\X4 Foundations" x4_unpacked --all-extensions --dds
+```
+
+The folder `x4_unpacked` is then in the current folder. After an update of the game, run the same command again: the program writes only the files that are new or different.
+
 ### Examples
 
 The usual game folder of Steam is:
